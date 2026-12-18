@@ -1,0 +1,5 @@
+# Arquivos de dados e o modelo guardados byte a byte: os SHA-256 valem para qualquer clone.
+*.csv binary
+*.json binary
+*.parquet binary
+*.joblib binary
