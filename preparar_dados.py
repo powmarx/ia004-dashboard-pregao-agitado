@@ -6,8 +6,8 @@ Entradas:
 - `dados/split_ids.csv`, o split gravado pela entrega parcial de IA004.
 
 Saídas:
-- `dados/teste.parquet`: as linhas do teste, com os 12 atributos, o retorno do pregão
-  seguinte e o alvo.
+- `dados/teste.parquet`: as linhas do teste, com os 12 atributos, a data e o retorno do
+  pregão seguinte e o alvo.
 - `dados/faixas_treino.json`: mínimo, máximo e percentis 1 e 99 de cada atributo numérico
   no treino, as categorias vistas no treino e a mediana de `vol20` no treino.
 - `dados/manifesto.json`: SHA-256 das entradas e das saídas e as contagens.
@@ -63,6 +63,7 @@ def montar_base(df):
     df['vol20'] = g['abs_ret'].transform(lambda s: s.rolling(20, min_periods=20).mean())
     df['ret5'] = g['ret'].transform(lambda s: s.rolling(5, min_periods=5).sum())
     df['ret_amanha'] = g['ret'].shift(-1)
+    df['data_amanha'] = g['data'].shift(-1)     # data do pregão seguinte, só para exibição
     df = df.dropna(subset=['ret_amanha']).copy()
     df['agitado_amanha'] = (df['ret_amanha'].abs() > 2).astype(int)
     return df
@@ -80,7 +81,7 @@ def main(origem=None):
     teste = df[df['id'].isin(ids_teste)].sort_values(['data', 'ativo']).reset_index(drop=True)
     assert (len(treino), len(teste)) == (N_TREINO, N_TESTE), 'contagens diferentes das do notebook'
 
-    colunas = ['id', 'data', 'ativo'] + ATRIBUTOS + ['ret_amanha', 'agitado_amanha']
+    colunas = ['id', 'data', 'ativo'] + ATRIBUTOS + ['data_amanha', 'ret_amanha', 'agitado_amanha']
     teste[colunas].to_parquet(DADOS / 'teste.parquet', index=False)
 
     faixas = {

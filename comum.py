@@ -1,0 +1,55 @@
+"""Carregamento em cache e números de referência usados pelas páginas."""
+import json
+
+import numpy as np
+import pandas as pd
+import streamlit as st
+from sklearn.metrics import roc_auc_score
+
+import modelo as M
+
+DADOS = M.RAIZ / 'dados'
+URL_BASE = 'https://github.com/powmarx/probestat-ibov-amostragem'
+DIAS_SEMANA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta']
+
+
+@st.cache_resource
+def modelo():
+    return M.carregar_modelo()
+
+
+@st.cache_data
+def teste():
+    return pd.read_parquet(DADOS / 'teste.parquet')
+
+
+@st.cache_data
+def faixas():
+    return json.loads((DADOS / 'faixas_treino.json').read_text(encoding='utf-8'))
+
+
+@st.cache_data
+def referencias():
+    """Números do teste citados nos textos, calculados com o modelo carregado."""
+    t = teste()
+    s = M.pontuar(modelo(), t)
+    y = t['agitado_amanha'].to_numpy()
+    pred = M.decidir(s)
+    vol20 = t['vol20'].fillna(faixas()['mediana_vol20_treino']).to_numpy()
+    return {
+        'pontuacoes': np.sort(s),
+        'vol20': np.sort(vol20),
+        'pontuacao_media': float(s.mean()),
+        'taxa_agitados': float(y.mean()),
+        'fpr': float(((pred == 1) & (y == 0)).sum() / (y == 0).sum()),
+        'fnr': float(((pred == 0) & (y == 1)).sum() / (y == 1).sum()),
+        'auc_modelo': float(roc_auc_score(y, s)),
+        'auc_vol20': float(roc_auc_score(y, vol20)),
+        'inicio': t['data'].min(),
+        'fim': t['data'].max(),
+    }
+
+
+def percentil(valores_ordenados, x):
+    """% dos valores estritamente menores que x."""
+    return 100 * np.searchsorted(valores_ordenados, x, side='left') / len(valores_ordenados)

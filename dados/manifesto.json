@@ -13,7 +13,7 @@
     "2026-10-29"
   ],
   "sha256_saidas": {
-    "teste.parquet": "f48ea9672a19c6f903cbb6d826bb5622f1bf9bbed209bc3b8236fa799e358aed",
+    "teste.parquet": "40f7550b701643690c5696fb87a056dbd5c4c7be2499da5c995bc80dffe4040d",
     "faixas_treino.json": "7340f8e2078c1a891e82285fbb22cd485dbb6d7cb08c5657a6cfa95a44dbc5f5"
   }
 }
