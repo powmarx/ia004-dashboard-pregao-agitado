@@ -25,7 +25,7 @@ CAMPOS = [
      'média do retorno absoluto nos 20 últimos pregões, incluindo o do dia', 0.0, '%.2f'),
     ('ret5', 'Retorno de 5 pregões (%)', 'soma dos retornos dos 5 últimos pregões', None, '%.2f'),
 ]
-ROTULO_FG = 'Fear & Greed B3 do pregão anterior (0 a 100)'
+ROTULO_FG = 'Fear & Greed do pregão anterior'
 ROTULOS = {a: r for a, r, *_ in CAMPOS} | {'fg_ant': ROTULO_FG}
 
 modelo = C.modelo()
@@ -92,7 +92,7 @@ col_fg, col_setor, col_dia = st.columns(3)
 with col_fg:
     sem_fg = st.checkbox('Sem Fear & Greed', key='sem_fg', persist_state=PERSISTE, help='o índice só existe a partir de 08/10/2018')
     st.number_input(ROTULO_FG, min_value=0.0, max_value=100.0, step=1.0, format='%.1f',
-                    help='índice de humor do mercado no pregão anterior', key='v_fg_ant', disabled=sem_fg,
+                    help='índice de humor do mercado B3 no pregão anterior, de 0 a 100', key='v_fg_ant', disabled=sem_fg,
                     persist_state=PERSISTE)
 col_setor.selectbox('Setor', faixas['categorias']['setor'], key='v_setor', help='os 9 setores da B3',
                     persist_state=PERSISTE)
@@ -123,14 +123,11 @@ st.subheader('3. Resultado')
 with st.container(horizontal=True):
     with st.container(border=True):
         st.metric('Pontuação do modelo', F.num(pontuacao, 3))
-        st.caption(f'Não é probabilidade. O modelo foi treinado dando o mesmo peso total às duas classes '
-                   f'(`class_weight = balanced`) e, por isso, dá números mais altos que a frequência real. '
-                   f'No teste, a pontuação média é {F.num(ref["pontuacao_media"], 3)}, e '
-                   f'{F.fracao(ref["taxa_agitados"])} dos pregões foram agitados.')
+        st.caption('Não é probabilidade (veja a nota abaixo dos cartões).')
     with st.container(border=True):
         p = C.percentil(ref['pontuacoes'], pontuacao)
-        st.metric('Posição entre os pregões do teste', F.pct(p))
-        st.caption(f'Maior que {F.pct(p)} das pontuações.')
+        st.metric('Posição no teste', F.pct(p))
+        st.caption(f'Maior que {F.pct(p)} das pontuações dos pregões do teste.')
     with st.container(border=True):
         st.metric(f'Decisão no limiar {F.num(M.LIMIAR, 1)}', 'Agitado' if agitado else 'Não agitado')
         st.caption(f'No teste, com esse limiar, o modelo marcou como agitados {F.fracao(ref["fpr"])} dos '
@@ -140,6 +137,10 @@ with st.container(horizontal=True):
         st.caption(f'Maior que {F.pct(C.percentil(ref["vol20"], valores["vol20"]))} dos pregões do teste. '
                    f'A regra usa só a volatilidade dos últimos 20 pregões. No teste, ela tem AUC '
                    f'{F.num(ref["auc_vol20"], 3)}, e o modelo tem {F.num(ref["auc_modelo"], 3)}.')
+st.caption(f'A pontuação não é uma probabilidade. O modelo foi treinado dando o mesmo peso total às duas classes '
+           f'(`class_weight = balanced`) e, por isso, dá números mais altos que a frequência real. No teste, a '
+           f'pontuação média é {F.num(ref["pontuacao_media"], 3)}, e {F.fracao(ref["taxa_agitados"])} dos pregões '
+           f'foram agitados.')
 
 pt = C.pontuacoes_teste()
 st.altair_chart(G.histograma_pontuacao(pt['pontuacao'].to_numpy(), pt['agitado'].to_numpy(), pontuacao, M.LIMIAR),

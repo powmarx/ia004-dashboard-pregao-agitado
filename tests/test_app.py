@@ -31,9 +31,11 @@ def test_abre_com_o_pregao_mais_recente_da_primeira_acao():
     assert at.selectbox(key='ativo').value == 'ABEV3'
     assert at.selectbox(key='pregao').value == '2026-10-29'
     m = metricas(at)
-    assert set(m) == {'Pontuação do modelo', 'Posição entre os pregões do teste', 'Decisão no limiar 0,5',
+    assert set(m) == {'Pontuação do modelo', 'Posição no teste', 'Decisão no limiar 0,5',
                       'Regra só `vol20`'}
     assert 'No pregão seguinte (30/10/2026), o retorno de ABEV3 foi de' in textos(at)
+    assert 'Não é probabilidade (veja a nota abaixo dos cartões).' in textos(at)
+    assert at.number_input(key='v_fg_ant').label == 'Fear & Greed do pregão anterior'
 
 
 def test_numeros_de_referencia_dos_textos():
@@ -51,7 +53,8 @@ def test_exemplo_abev3_26_10_2026():
     assert not at.exception
     m = metricas(at)
     assert m['Pontuação do modelo'] == '0,606'
-    assert m['Posição entre os pregões do teste'] == '85,7%'
+    assert m['Posição no teste'] == '85,7%'
+    assert 'Maior que 85,7% das pontuações dos pregões do teste.' in textos(at)
     assert m['Decisão no limiar 0,5'] == 'Agitado'
     linha = TESTE[(TESTE['ativo'] == 'ABEV3') & (TESTE['data'] == '2026-10-26')].iloc[0]
     assert (f'No pregão seguinte ({F.data(linha["data_amanha"])}), o retorno de ABEV3 foi de '
