@@ -9,7 +9,7 @@ Saídas:
 - `dados/teste.parquet`: as linhas do teste, com os 12 atributos, a data e o retorno do
   pregão seguinte e o alvo.
 - `dados/faixas_treino.json`: mínimo, máximo e percentis 1 e 99 de cada atributo numérico
-  no treino, as categorias vistas no treino e a mediana de `vol20` no treino.
+  no treino, as categorias vistas no treino, a mediana e os tercis de `vol20` no treino.
 - `dados/manifesto.json`: SHA-256 das entradas e das saídas e as contagens.
 
 O cálculo do alvo e de `vol5`, `vol20` e `ret5` é o mesmo da seção 1.1 do notebook
@@ -90,6 +90,8 @@ def main(origem=None):
                       for c in NUMERICOS},
         'categorias': {c: sorted(treino[c].dropna().unique().tolist()) for c in CATEGORICOS},
         'mediana_vol20_treino': float(treino['vol20'].median()),
+        # cortes das faixas de vol20 da seção 10 do notebook (tercis no treino)
+        'tercis_vol20_treino': [float(x) for x in treino['vol20'].quantile([1 / 3, 2 / 3])],
     }
     # newline='\n': o mesmo arquivo, byte a byte, no Windows e no Linux.
     (DADOS / 'faixas_treino.json').write_text(json.dumps(faixas, ensure_ascii=False, indent=2),

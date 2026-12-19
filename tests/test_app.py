@@ -79,6 +79,53 @@ def test_valor_alterado_fora_da_faixa_avisa_e_nao_compara():
     assert 'Os valores foram alterados, então não há resultado real para comparar.' in t
 
 
+def test_grafico_e_legenda_da_pontuacao():
+    at = abrir()
+    assert len(at.get('vega_lite_chart')) == 1
+    assert 'Acima do limiar 0,5 ficam 48,1% dos agitados e 25,3% dos não agitados.' in textos(at)
+
+
+def test_escolha_persiste_ao_trocar_de_pagina():
+    at = abrir()
+    at.selectbox(key='ativo').set_value('VALE3').run()
+    at.switch_page('app_pages/desempenho.py').run()
+    at.switch_page('app_pages/prever.py').run()
+    assert not at.exception
+    assert at.selectbox(key='ativo').value == 'VALE3'
+
+
+def test_pagina_desempenho():
+    at = abrir()
+    at.switch_page('app_pages/desempenho.py').run()
+    assert not at.exception
+    m = metricas(at)
+    assert m == {'AUC do modelo': '0,663', 'AUC da regra só `vol20`': '0,660', 'Pregões agitados no teste': '31,4%'}
+    t = textos(at)
+    for trecho in ['Avaliação única do modelo congelado nos 14.919 pregões do teste (07/05/2025 a 29/10/2026).',
+                   'IC 95% de 0,650 a 0,676, por bootstrap de datas', '4.679 de 14.919.',
+                   'Em todos os decis, a pontuação média fica acima da fração real de agitados']:
+        assert trecho in t
+    assert len(at.get('vega_lite_chart')) == 2
+    tabela = at.table[0].value
+    assert len(tabela) == 10 and tabela['Pregões'].map(lambda x: int(x.replace('.', ''))).sum() == 14919
+    assert tabela.loc['9', 'Pontuação média'] == '0,602' and tabela.loc['9', '% real de agitados'] == '44,2%'
+
+
+def test_pagina_por_grupo_setor_e_faixa():
+    at = abrir()
+    at.switch_page('app_pages/grupos.py').run()
+    assert not at.exception
+    assert 'Em 7 dos 9 setores, o AUC dentro do setor fica abaixo do geral.' in textos(at)
+    assert len(at.table[0].value) == 9
+    assert at.table[0].value.loc['Bens Industriais', 'AUC [IC 95%]'] == '0,565 [0,518; 0,611]'
+    at.get('button_group')[0].set_value('Faixa de vol20').run()
+    assert not at.exception
+    t = textos(at)
+    assert 'Nas três faixas, o AUC dentro da faixa (de 0,572 a 0,590) fica abaixo do geral.' in t
+    assert 'cortes calculados no treino (1,41% e 2,00%)' in t
+    assert list(at.table[0].value.index) == ['alta', 'baixa', 'média']
+
+
 def test_sem_fear_greed():
     at = abrir()
     at.checkbox(key='sem_fg').check().run()

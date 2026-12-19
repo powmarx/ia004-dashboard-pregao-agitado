@@ -81,5 +81,9 @@
       "terça"
     ]
   },
-  "mediana_vol20_treino": 1.6659472499999999
+  "mediana_vol20_treino": 1.6659472499999999,
+  "tercis_vol20_treino": [
+    1.41119125,
+    1.9950545499999996
+  ]
 }

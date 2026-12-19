@@ -50,6 +50,34 @@ def referencias():
     }
 
 
+@st.cache_data
+def pontuacoes_teste():
+    """Pontuação do modelo e alvo de cada pregão do teste."""
+    t = teste()
+    return pd.DataFrame({'pontuacao': M.pontuar(modelo(), t), 'agitado': t['agitado_amanha'].to_numpy(),
+                         'vol20': t['vol20'].fillna(faixas()['mediana_vol20_treino']).to_numpy()})
+
+
+@st.cache_data
+def decis():
+    p = pontuacoes_teste()
+    d = p.assign(decil=pd.qcut(p['pontuacao'], 10, labels=range(1, 11)))
+    return (d.groupby('decil', observed=True)
+             .agg(minimo=('pontuacao', 'min'), maximo=('pontuacao', 'max'), media=('pontuacao', 'mean'),
+                  taxa=('agitado', 'mean'), pregoes=('agitado', 'size'))
+             .reset_index().assign(decil=lambda x: x['decil'].astype(int)))
+
+
+@st.cache_data
+def desagregado():
+    """Tabela da seção 10.1 do notebook, com os limites dos IC separados em colunas."""
+    d = pd.read_csv(DADOS / 'desagregado_teste.csv')
+    for m in ('AUC', 'FPR', 'FNR'):
+        limites = d[f'{m} IC95%'].str.strip('[]').str.split(';', expand=True).astype(float)
+        d[f'{m}_lo'], d[f'{m}_hi'] = limites[0], limites[1]
+    return d
+
+
 def percentil(valores_ordenados, x):
     """% dos valores estritamente menores que x."""
     return 100 * np.searchsorted(valores_ordenados, x, side='left') / len(valores_ordenados)

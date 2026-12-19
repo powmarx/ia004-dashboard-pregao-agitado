@@ -4,7 +4,11 @@ import streamlit as st
 
 import comum as C
 import formato as F
+import graficos as G
 import modelo as M
+
+# Os campos guardam o valor durante a sessão inteira, também ao trocar de página.
+PERSISTE = 'session'
 
 # Campos numéricos: (atributo, rótulo, ajuda, mínimo permitido, formato do campo)
 CAMPOS = [
@@ -72,8 +76,8 @@ st.markdown('O modelo estima se o pregão seguinte de uma ação será agitado, 
 # 1. Escolha do pregão
 st.subheader('1. Escolha um pregão do teste')
 with st.container(horizontal=True):
-    st.selectbox('Ação', ATIVOS, key='ativo', on_change=ao_mudar_ativo, width=220)
-    st.selectbox('Pregão', datas_do_ativo(st.session_state.ativo), key='pregao', on_change=preencher,
+    st.selectbox('Ação', ATIVOS, key='ativo', on_change=ao_mudar_ativo, persist_state=PERSISTE, width=220)
+    st.selectbox('Pregão', datas_do_ativo(st.session_state.ativo), key='pregao', on_change=preencher, persist_state=PERSISTE,
                  format_func=F.data, width=220)
 st.caption(f'Os 12 campos abaixo são preenchidos com os valores desse pregão, e todos podem ser alterados. '
            f'O teste vai de {F.data(ref["inicio"])} a {F.data(ref["fim"])} e não foi usado no treino.')
@@ -83,14 +87,17 @@ st.subheader('2. Valores do pregão')
 colunas = st.columns(3)
 for i, (atributo, rotulo, ajuda, minimo, formato) in enumerate(CAMPOS):
     colunas[i % 3].number_input(rotulo, min_value=minimo, step=0.1, format=formato, help=ajuda,
-                                key=f'v_{atributo}')
+                                key=f'v_{atributo}', persist_state=PERSISTE)
 col_fg, col_setor, col_dia = st.columns(3)
 with col_fg:
-    sem_fg = st.checkbox('Sem Fear & Greed', key='sem_fg', help='o índice só existe a partir de 08/10/2018')
+    sem_fg = st.checkbox('Sem Fear & Greed', key='sem_fg', persist_state=PERSISTE, help='o índice só existe a partir de 08/10/2018')
     st.number_input(ROTULO_FG, min_value=0.0, max_value=100.0, step=1.0, format='%.1f',
-                    help='índice de humor do mercado no pregão anterior', key='v_fg_ant', disabled=sem_fg)
-col_setor.selectbox('Setor', faixas['categorias']['setor'], key='v_setor', help='os 9 setores da B3')
-col_dia.selectbox('Dia da semana', C.DIAS_SEMANA, key='v_dia_semana', help='segunda a sexta')
+                    help='índice de humor do mercado no pregão anterior', key='v_fg_ant', disabled=sem_fg,
+                    persist_state=PERSISTE)
+col_setor.selectbox('Setor', faixas['categorias']['setor'], key='v_setor', help='os 9 setores da B3',
+                    persist_state=PERSISTE)
+col_dia.selectbox('Dia da semana', C.DIAS_SEMANA, key='v_dia_semana', help='segunda a sexta',
+                 persist_state=PERSISTE)
 
 valores = {atributo: st.session_state[f'v_{atributo}'] for atributo, *_ in CAMPOS}
 valores['fg_ant'] = np.nan if sem_fg else st.session_state.v_fg_ant
@@ -133,6 +140,12 @@ with st.container(horizontal=True):
         st.caption(f'Maior que {F.pct(C.percentil(ref["vol20"], valores["vol20"]))} dos pregões do teste. '
                    f'A regra usa só a volatilidade dos últimos 20 pregões. No teste, ela tem AUC '
                    f'{F.num(ref["auc_vol20"], 3)}, e o modelo tem {F.num(ref["auc_modelo"], 3)}.')
+
+pt = C.pontuacoes_teste()
+st.altair_chart(G.histograma_pontuacao(pt['pontuacao'].to_numpy(), pt['agitado'].to_numpy(), pontuacao, M.LIMIAR))
+st.caption(f'Cada distribuição soma 100%. Os pregões agitados tendem a ter pontuação maior, mas as duas '
+           f'distribuições se sobrepõem. Acima do limiar {F.num(M.LIMIAR, 1)} ficam {F.fracao(1 - ref["fnr"])} '
+           f'dos agitados e {F.fracao(ref["fpr"])} dos não agitados.')
 
 st.markdown('**O que aconteceu**')
 if alterado:
