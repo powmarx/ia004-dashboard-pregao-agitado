@@ -11,8 +11,9 @@ geral = C.desagregado().query("fator == 'todos'").iloc[0]
 decis = C.decis()
 
 st.title('Desempenho no teste')
-st.caption(f'Avaliação única do modelo congelado, uma {C.nome_modelo()}, nos {F.num(len(p), 0)} pregões do teste '
-           f'({F.data(ref["inicio"])} a {F.data(ref["fim"])}). Nada nesta página escolhe ou ajusta o modelo.')
+st.caption(f'Avaliação única do modelo congelado, uma {C.nome_modelo()}, nas {F.num(len(p), 0)} linhas do teste '
+           f'(cada linha é o pregão de uma ação), em {F.num(C.teste()["data"].nunique(), 0)} pregões de '
+           f'{F.data(ref["inicio"])} a {F.data(ref["fim"])}. Nada nesta página escolhe ou ajusta o modelo.')
 
 # colunas com borda: os três cartões ficam com a altura do mais alto
 cartoes = iter(st.columns(3, border=True))
@@ -25,7 +26,7 @@ with next(cartoes):
     st.caption('Sem IC. A regra não usa modelo.')
 with next(cartoes):
     st.metric('Pregões agitados no teste', F.fracao(ref['taxa_agitados']))
-    st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)}.')
+    st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)} linhas.')
 
 # A ROC ocupa 3/5 da largura, com a leitura ao lado: em largura total ela ficaria achatada.
 col_roc, col_texto = st.columns([3, 2], gap='large', vertical_alignment='center')
@@ -49,5 +50,5 @@ st.table(pd.DataFrame({
     'Faixa de pontuação': [f'{F.num(a, 3)} a {F.num(b, 3)}' for a, b in zip(decis['minimo'], decis['maximo'])],
     'Pontuação média': [F.num(m, 3) for m in decis['media']],
     '% real de agitados': [F.fracao(t) for t in decis['taxa']],
-    'Pregões': [F.num(n, 0) for n in decis['pregoes']],
+    'Linhas': [F.num(n, 0) for n in decis['pregoes']],
 }).set_index('Decil'))

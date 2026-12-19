@@ -104,14 +104,14 @@ def test_pagina_desempenho():
     m = metricas(at)
     assert m == {'AUC do modelo': '0,663', 'AUC da regra só `vol20`': '0,660', 'Pregões agitados no teste': '31,4%'}
     t = textos(at)
-    for trecho in ['Avaliação única do modelo congelado, uma Regressão Logística, nos 14.919 pregões do teste '
-                   '(07/05/2025 a 29/10/2026).',
-                   'IC 95% de 0,650 a 0,676, por bootstrap de datas', '4.679 de 14.919.',
+    for trecho in ['Avaliação única do modelo congelado, uma Regressão Logística, nas 14.919 linhas do teste '
+                   '(cada linha é o pregão de uma ação), em 373 pregões de 07/05/2025 a 29/10/2026.',
+                   'IC 95% de 0,650 a 0,676, por bootstrap de datas', '4.679 de 14.919 linhas.',
                    'Em todos os decis, a pontuação média fica acima da fração real de agitados']:
         assert trecho in t
     assert len(at.get('vega_lite_chart')) == 2
     tabela = at.table[0].value
-    assert len(tabela) == 10 and tabela['Pregões'].map(lambda x: int(x.replace('.', ''))).sum() == 14919
+    assert len(tabela) == 10 and tabela['Linhas'].map(lambda x: int(x.replace('.', ''))).sum() == 14919
     assert tabela.loc['9', 'Pontuação média'] == '0,602' and tabela.loc['9', '% real de agitados'] == '44,2%'
 
 

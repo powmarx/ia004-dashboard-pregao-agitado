@@ -19,4 +19,7 @@ pagina = st.navigation([
 ])
 st.sidebar.caption('IA004 — Aprendizado de Máquina Supervisionado: Algoritmos e Metodologia (UFRGS). '
                    'Paulo Luis Silva Marques.')
+st.sidebar.caption('Notebooks no Colab: '
+                   '[entrega final](https://colab.research.google.com/drive/1FhldRFinxegTk4j3N8_wqBadLWbg8deZ) e '
+                   '[5 sementes](https://colab.research.google.com/drive/1hhoKoiXJ1p8c3gKwbwYgABDfo3vI581x).')
 pagina.run()
