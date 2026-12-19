@@ -142,7 +142,8 @@ with st.container(horizontal=True):
                    f'{F.num(ref["auc_vol20"], 3)}, e o modelo tem {F.num(ref["auc_modelo"], 3)}.')
 
 pt = C.pontuacoes_teste()
-st.altair_chart(G.histograma_pontuacao(pt['pontuacao'].to_numpy(), pt['agitado'].to_numpy(), pontuacao, M.LIMIAR))
+st.altair_chart(G.histograma_pontuacao(pt['pontuacao'].to_numpy(), pt['agitado'].to_numpy(), pontuacao, M.LIMIAR),
+                height=G.ALTURA['histograma'])
 st.caption(f'Cada distribuição soma 100%. Os pregões agitados tendem a ter pontuação maior, mas as duas '
            f'distribuições se sobrepõem. Acima do limiar {F.num(M.LIMIAR, 1)} ficam {F.fracao(1 - ref["fnr"])} '
            f'dos agitados e {F.fracao(ref["fpr"])} dos não agitados.')

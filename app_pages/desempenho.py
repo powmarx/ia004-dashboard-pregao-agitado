@@ -31,7 +31,7 @@ st.altair_chart(G.curva_roc(p['agitado'], p['pontuacao'], p['vol20'], ref['auc_m
 st.caption('As duas curvas quase se sobrepõem. Para este alvo, a volatilidade dos últimos 20 pregões já '
            'concentra quase todo o sinal que o modelo captura.')
 
-st.altair_chart(G.decis_calibracao(decis))
+st.altair_chart(G.decis_calibracao(decis), height=G.ALTURA['decis'])
 acima = int((decis['media'] > decis['taxa']).sum())
 quantos = 'todos os' if acima == len(decis) else f'{acima} dos {len(decis)}'
 st.caption(f'Em {quantos} decis, a pontuação média fica acima da fração real de agitados, mas as duas crescem '
