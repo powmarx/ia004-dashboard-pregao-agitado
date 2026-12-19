@@ -14,17 +14,18 @@ st.title('Desempenho no teste')
 st.caption(f'Avaliação única do modelo congelado, uma {C.nome_modelo()}, nos {F.num(len(p), 0)} pregões do teste '
            f'({F.data(ref["inicio"])} a {F.data(ref["fim"])}). Nada nesta página escolhe ou ajusta o modelo.')
 
-with st.container(horizontal=True):
-    with st.container(border=True):
-        st.metric('AUC do modelo', F.num(geral['AUC'], 3))
-        st.caption(f'IC 95% de {F.num(geral["AUC_lo"], 3)} a {F.num(geral["AUC_hi"], 3)}, por bootstrap de '
-                   f'datas (notebook, seção 10).')
-    with st.container(border=True):
-        st.metric('AUC da regra só `vol20`', F.num(ref['auc_vol20'], 3))
-        st.caption('Sem IC. A regra não usa modelo.')
-    with st.container(border=True):
-        st.metric('Pregões agitados no teste', F.fracao(ref['taxa_agitados']))
-        st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)}.')
+# colunas com borda: os três cartões ficam com a altura do mais alto
+cartoes = iter(st.columns(3, border=True))
+with next(cartoes):
+    st.metric('AUC do modelo', F.num(geral['AUC'], 3))
+    st.caption(f'IC 95% de {F.num(geral["AUC_lo"], 3)} a {F.num(geral["AUC_hi"], 3)}, por bootstrap de '
+               f'datas (notebook, seção 10).')
+with next(cartoes):
+    st.metric('AUC da regra só `vol20`', F.num(ref['auc_vol20'], 3))
+    st.caption('Sem IC. A regra não usa modelo.')
+with next(cartoes):
+    st.metric('Pregões agitados no teste', F.fracao(ref['taxa_agitados']))
+    st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)}.')
 
 # A ROC ocupa 3/5 da largura, com a leitura ao lado: em largura total ela ficaria achatada.
 col_roc, col_texto = st.columns([3, 2], gap='large', vertical_alignment='center')
