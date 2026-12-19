@@ -11,7 +11,7 @@ geral = C.desagregado().query("fator == 'todos'").iloc[0]
 decis = C.decis()
 
 st.title('Desempenho no teste')
-st.caption(f'Avaliação única do modelo congelado nos {F.num(len(p), 0)} pregões do teste '
+st.caption(f'Avaliação única do modelo congelado, uma {C.nome_modelo()}, nos {F.num(len(p), 0)} pregões do teste '
            f'({F.data(ref["inicio"])} a {F.data(ref["fim"])}). Nada nesta página escolhe ou ajusta o modelo.')
 
 with st.container(horizontal=True):
@@ -26,7 +26,8 @@ with st.container(horizontal=True):
         st.metric('Pregões agitados no teste', F.fracao(ref['taxa_agitados']))
         st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)}.')
 
-st.altair_chart(G.curva_roc(p['agitado'], p['pontuacao'], p['vol20'], ref['auc_modelo'], ref['auc_vol20']),
+st.altair_chart(G.curva_roc(p['agitado'], p['pontuacao'], p['vol20'], ref['auc_modelo'], ref['auc_vol20'],
+                            C.nome_modelo()),
                 width='content')
 st.caption('As duas curvas quase se sobrepõem. Para este alvo, a volatilidade dos últimos 20 pregões já '
            'concentra quase todo o sinal que o modelo captura.')

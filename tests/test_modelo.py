@@ -50,6 +50,10 @@ def test_configuracao_do_modelo_congelado(modelo_carregado):
     assert list(modelo_carregado.feature_names_in_) == M.ATRIBUTOS
 
 
+def test_nome_do_modelo_vem_do_arquivo(modelo_carregado):
+    assert type(modelo_carregado.named_steps['clf']).__name__ == 'LogisticRegression'
+
+
 def test_contagens_do_teste(teste):
     assert len(teste) == 14919
     assert teste['data'].nunique() == 373

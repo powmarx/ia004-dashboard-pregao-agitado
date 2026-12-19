@@ -11,7 +11,7 @@ tercis = C.faixas()['tercis_vol20_treino']
 OPCOES = {'Setor': ('setor', 'setor'), 'Faixa de vol20': ('faixa vol20', 'faixa de vol20')}
 
 st.title('Desempenho por grupo no teste')
-st.caption('Leitura descritiva do modelo congelado, com o limiar 0,5. Os intervalos são IC 95% por bootstrap de '
+st.caption(f'Leitura descritiva do modelo congelado, uma {C.nome_modelo()}, com o limiar 0,5. Os intervalos são IC 95% por bootstrap de '
            'datas, com 1.000 reamostras, copiados do notebook (seção 10.1).')
 
 escolha = st.segmented_control('Agrupar por', list(OPCOES), default='Setor', required=True, key='agrupar',

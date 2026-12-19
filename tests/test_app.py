@@ -104,7 +104,8 @@ def test_pagina_desempenho():
     m = metricas(at)
     assert m == {'AUC do modelo': '0,663', 'AUC da regra só `vol20`': '0,660', 'Pregões agitados no teste': '31,4%'}
     t = textos(at)
-    for trecho in ['Avaliação única do modelo congelado nos 14.919 pregões do teste (07/05/2025 a 29/10/2026).',
+    for trecho in ['Avaliação única do modelo congelado, uma Regressão Logística, nos 14.919 pregões do teste '
+                   '(07/05/2025 a 29/10/2026).',
                    'IC 95% de 0,650 a 0,676, por bootstrap de datas', '4.679 de 14.919.',
                    'Em todos os decis, a pontuação média fica acima da fração real de agitados']:
         assert trecho in t
@@ -119,6 +120,7 @@ def test_pagina_por_grupo_setor_e_faixa():
     at.switch_page('app_pages/grupos.py').run()
     assert not at.exception
     assert 'Em 7 dos 9 setores, o AUC dentro do setor fica abaixo do geral.' in textos(at)
+    assert 'Leitura descritiva do modelo congelado, uma Regressão Logística, com o limiar 0,5.' in textos(at)
     assert len(at.table[0].value) == 9
     assert at.table[0].value.loc['Bens Industriais', 'AUC [IC 95%]'] == '0,565 [0,518; 0,611]'
     at.get('button_group')[0].set_value('Faixa de vol20').run()

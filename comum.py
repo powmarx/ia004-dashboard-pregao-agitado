@@ -18,6 +18,15 @@ def modelo():
     return M.carregar_modelo()
 
 
+NOMES_MODELO = {'LogisticRegression': 'Regressão Logística'}
+
+
+def nome_modelo():
+    """Nome do classificador do modelo serializado, lido do próprio arquivo."""
+    classe = type(modelo().named_steps['clf']).__name__
+    return NOMES_MODELO.get(classe, classe)
+
+
 @st.cache_data
 def teste():
     return pd.read_parquet(DADOS / 'teste.parquet')

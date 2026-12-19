@@ -84,8 +84,8 @@ def histograma_pontuacao(pontuacoes, agitado, atual, limiar):
     return _config(g)
 
 
-def curva_roc(y, pontuacao, vol20, auc_modelo, auc_vol20):
-    nomes = [f'Só vol20 (AUC {F.num(auc_vol20, 3)})', f'Modelo (AUC {F.num(auc_modelo, 3)})']
+def curva_roc(y, pontuacao, vol20, auc_modelo, auc_vol20, nome_modelo='Modelo'):
+    nomes = [f'Só vol20 (AUC {F.num(auc_vol20, 3)})', f'{nome_modelo} (AUC {F.num(auc_modelo, 3)})']
     e = _escala(0, 1)
     eixo = alt.Axis(values=[0, 0.2, 0.4, 0.6, 0.8, 1], format='.1f', labelExpr=VIRGULA)
     cor = alt.Color('serie:N', scale=alt.Scale(domain=list(reversed(nomes)), range=[AZUL, CINZA]))

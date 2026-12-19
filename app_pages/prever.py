@@ -66,7 +66,7 @@ if 'ativo' not in st.session_state:
     preencher()
 
 st.title('Previsão de pregão agitado no dia seguinte')
-st.caption('Modelo da entrega final de IA004 (Regressão Logística), carregado do arquivo serializado, '
+st.caption(f'Modelo da entrega final de IA004 ({C.nome_modelo()}), carregado do arquivo serializado, '
            'sem retreino.')
 st.markdown('O modelo estima se o pregão seguinte de uma ação será agitado, isto é, se o retorno do dia '
             'seguinte passará de 2%, para cima ou para baixo. Ele usa só o que se sabe no fechamento do '
