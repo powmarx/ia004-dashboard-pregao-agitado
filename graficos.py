@@ -132,8 +132,8 @@ def decis_calibracao(tabela):
     return _config(g)
 
 
-def auc_por_grupo(tabela, auc_geral, titulo):
-    """AUC de cada grupo como ponto, com o IC 95% como linha."""
+def auc_por_grupo(tabela, auc_geral, titulo, passo=52):
+    """AUC de cada grupo como ponto, com o IC 95% como linha. `passo`: altura de cada grupo, em px."""
     d = tabela.sort_values('AUC', ascending=False).assign(
         dica=lambda x: [f'{g}: AUC {F.num(a, 3)}, IC 95% de {F.num(lo, 3)} a {F.num(hi, 3)}'
                         for g, a, lo, hi in zip(x['grupo'], x['AUC'], x['ic_lo'], x['ic_hi'])])
@@ -153,5 +153,5 @@ def auc_por_grupo(tabela, auc_geral, titulo):
     rotulo_ref = alt.Chart(ref).mark_text(align='right', baseline='bottom', dx=-6, dy=-4, fontSize=16,
                                           color=TEXTO_REF, fontWeight='bold').encode(
         x=alt.X('x:Q', scale=ex), y=alt.value(0), text='t:N')
-    g = (linha_ref + rotulo_ref + ic + ponto).properties(title=titulo, height=alt.Step(52))
+    g = (linha_ref + rotulo_ref + ic + ponto).properties(title=titulo, height=alt.Step(passo))
     return _config(g)

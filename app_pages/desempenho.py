@@ -1,9 +1,11 @@
 import pandas as pd
 import streamlit as st
+from sklearn.metrics import confusion_matrix
 
 import comum as C
 import formato as F
 import graficos as G
+import modelo as M
 
 ref = C.referencias()
 p = C.pontuacoes_teste()
@@ -37,6 +39,25 @@ with col_roc:
 with col_texto:
     st.caption('As duas curvas quase se sobrepõem. Para este alvo, a volatilidade dos últimos 20 pregões já '
                'concentra quase todo o sinal que o modelo captura.')
+
+# Matriz de confusão com a decisão do app (a mesma do predict() do modelo).
+(vn, fp), (fn, vp) = confusion_matrix(p['agitado'], M.decidir(p['pontuacao']), labels=[0, 1])
+calmos, agitados = vn + fp, fn + vp
+st.markdown(f'**Matriz de confusão no limiar {F.num(M.LIMIAR, 1)}**')
+col_matriz, col_leitura = st.columns([3, 2], gap='large', vertical_alignment='center')
+with col_matriz:
+    st.table(pd.DataFrame({
+        'Real ↓ / Previsto →': ['Não agitado', 'Agitado'],
+        'Não agitado': [F.num(vn, 0), F.num(fn, 0)],
+        'Agitado': [F.num(fp, 0), F.num(vp, 0)],
+        'Total': [F.num(calmos, 0), F.num(agitados, 0)],
+    }).set_index('Real ↓ / Previsto →'))
+with col_leitura:
+    st.caption(f'Contagens de linhas do teste. Com o limiar {F.num(M.LIMIAR, 1)}, o modelo marca como agitados '
+               f'{F.fracao(fp / calmos)} dos pregões calmos ({F.num(fp, 0)} de {F.num(calmos, 0)}) e deixa de '
+               f'marcar {F.fracao(fn / agitados)} dos agitados ({F.num(fn, 0)} de {F.num(agitados, 0)}). A '
+               f'acurácia é de {F.fracao((vn + vp) / len(p))}, abaixo dos {F.fracao(calmos / len(p))} de quem '
+               f'responde sempre "não agitado". Por isso a acurácia não serve como métrica principal aqui.')
 
 st.altair_chart(G.decis_calibracao(decis), height=G.ALTURA['decis'])
 acima = int((decis['media'] > decis['taxa']).sum())

@@ -110,7 +110,14 @@ def test_pagina_desempenho():
                    'Em todos os decis, a pontuação média fica acima da fração real de agitados']:
         assert trecho in t
     assert len(at.get('vega_lite_chart')) == 2
-    tabela = at.table[0].value
+    # matriz de confusão: FPR 0,253 e FNR 0,519 do card, contagens do predict() do modelo
+    matriz = at.table[0].value
+    assert matriz.loc['Não agitado'].tolist() == ['7.652', '2.588', '10.240']
+    assert matriz.loc['Agitado'].tolist() == ['2.427', '2.252', '4.679']
+    assert ('o modelo marca como agitados 25,3% dos pregões calmos (2.588 de 10.240) e deixa de marcar 51,9% '
+            'dos agitados (2.427 de 4.679). A acurácia é de 66,4%, abaixo dos 68,6% de quem responde sempre '
+            '"não agitado".') in t
+    tabela = at.table[1].value
     assert len(tabela) == 10 and tabela['Linhas'].map(lambda x: int(x.replace('.', ''))).sum() == 14919
     assert tabela.loc['9', 'Pontuação média'] == '0,602' and tabela.loc['9', '% real de agitados'] == '44,2%'
 
@@ -122,13 +129,32 @@ def test_pagina_por_grupo_setor_e_faixa():
     assert 'Em 7 dos 9 setores, o AUC dentro do setor fica abaixo do geral.' in textos(at)
     assert 'Leitura descritiva do modelo congelado, uma Regressão Logística, com o limiar 0,5.' in textos(at)
     assert len(at.table[0].value) == 9
-    assert at.table[0].value.loc['Bens Industriais', 'AUC [IC 95%]'] == '0,565 [0,518; 0,611]'
+    assert at.table[0].value.loc['Bens Industriais', 'AUC [IC 95%]'] == '0,565\u00a0[0,518;\u00a00,611]'
     at.get('button_group')[0].set_value('Faixa de vol20').run()
     assert not at.exception
     t = textos(at)
     assert 'Nas três faixas, o AUC dentro da faixa (de 0,572 a 0,590) fica abaixo do geral.' in t
     assert 'cortes calculados no treino (1,41% e 2,00%)' in t
     assert list(at.table[0].value.index) == ['alta', 'baixa', 'média']
+    assert 'Aviso' not in at.table[0].value.columns
+
+
+def test_pagina_por_grupo_ano_e_cruzamento():
+    at = abrir()
+    at.switch_page('app_pages/grupos.py').run()
+    at.get('button_group')[0].set_value('Ano').run()
+    assert not at.exception
+    assert ('Nos dois anos, o AUC dentro do ano (0,654 em 2025 e 0,646 em 2026) fica abaixo do geral. O ano de '
+            '2025 tem só os pregões de 07/05 a 30/12, e a taxa de agitados passa de 24,7% em 2025 para 36,7% '
+            'em 2026.') in textos(at)
+    assert 'Aviso' not in at.table[0].value.columns
+    at.get('button_group')[0].set_value('Setor × faixa de vol20').run()
+    assert not at.exception
+    assert ('Nos 27 grupos, o AUC dentro do grupo (de 0,406 a 0,639) fica abaixo do geral. Quatro grupos têm '
+            'menos de 30 linhas em uma das classes.') in textos(at)
+    tabela = at.table[0].value
+    assert len(tabela) == 27 and (tabela['Aviso'] != '—').sum() == 4
+    assert tabela.loc['Saúde × baixa', 'Aviso'] == 'n pequeno (< 30 em uma classe)'
 
 
 def test_sem_fear_greed():

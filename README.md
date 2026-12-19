@@ -24,10 +24,11 @@ botão para acordá-lo, e o primeiro acesso demora um pouco.
    desse pregão, e todos podem ser alterados. O app mostra a pontuação do modelo, a posição dela entre
    as pontuações do teste, a decisão no limiar 0,5 e a regra só `vol20` ao lado. Um aviso aparece
    quando um valor fica fora da faixa de 1% a 99% dos pregões do treino.
-2. **Desempenho no teste.** AUC do modelo e da regra só `vol20`, curva ROC das duas e pontuação média
-   por decil comparada com a fração real de agitados.
-3. **Por grupo.** AUC com IC 95%, FPR e FNR por setor e por faixa de `vol20`, copiados do notebook
-   da entrega final (seção 10.1).
+2. **Desempenho no teste.** AUC do modelo e da regra só `vol20`, curva ROC das duas, matriz de
+   confusão no limiar 0,5 e pontuação média por decil comparada com a fração real de agitados.
+3. **Por grupo.** AUC com IC 95%, FPR e FNR por setor, por faixa de `vol20`, por ano e por setor ×
+   faixa de `vol20`, copiados do notebook da entrega final (seção 10.1). No cruzamento, uma coluna
+   marca os grupos com menos de 30 linhas em uma das classes.
 
 ## Modelo
 
