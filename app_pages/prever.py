@@ -91,7 +91,8 @@ for i, (atributo, rotulo, ajuda, minimo, formato) in enumerate(CAMPOS):
 col_fg, col_setor, col_dia = st.columns(3)
 with col_fg:
     sem_fg = st.checkbox('Sem Fear & Greed', key='sem_fg', persist_state=PERSISTE, help='o índice só existe a partir de 08/10/2018')
-    st.number_input(ROTULO_FG, min_value=0.0, max_value=100.0, step=1.0, format='%.1f',
+    # 2 casas, como os outros campos e o aviso de faixa (4,19 no campo e no aviso)
+    st.number_input(ROTULO_FG, min_value=0.0, max_value=100.0, step=1.0, format='%.2f',
                     help='índice de humor do mercado B3 no pregão anterior, de 0 a 100', key='v_fg_ant', disabled=sem_fg,
                     persist_state=PERSISTE)
 col_setor.selectbox('Setor', faixas['categorias']['setor'], key='v_setor', help='os 9 setores da B3',
