@@ -24,9 +24,9 @@ VIRGULA = "replace(datum.label, '.', ',')"
 
 
 def _config(grafico):
-    return (grafico.configure_axis(labelFontSize=14, titleFontSize=15)
-                   .configure_legend(labelFontSize=14, orient='top', title=None, labelLimit=0)
-                   .configure_title(fontSize=17, anchor='start', offset=14))
+    return (grafico.configure_axis(labelFontSize=16, titleFontSize=17)
+                   .configure_legend(labelFontSize=16, orient='top', title=None, labelLimit=0)
+                   .configure_title(fontSize=19, anchor='start', offset=14))
 
 
 def _escala(inicio, fim):
@@ -68,7 +68,7 @@ def histograma_pontuacao(pontuacoes, agitado, atual, limiar):
 
     def rotulo(valor, texto, altura, cor, alinhamento):
         return alt.Chart(pd.DataFrame({'x': [valor], 'y': [altura], 't': [texto]})).mark_text(
-            align=alinhamento, dx=6 if alinhamento == 'left' else -6, fontSize=14, fontWeight='bold',
+            align=alinhamento, dx=6 if alinhamento == 'left' else -6, fontSize=16, fontWeight='bold',
             color=cor).encode(x=alt.X('x:Q', scale=ex), y=alt.Y('y:Q', scale=ey), text='t:N')
 
     # Cada rótulo fica do lado oposto ao da outra linha, para não cruzar com ela.
@@ -88,7 +88,9 @@ def curva_roc(y, pontuacao, vol20, auc_modelo, auc_vol20, nome_modelo='Modelo'):
     nomes = [f'Só vol20 (AUC {F.num(auc_vol20, 3)})', f'{nome_modelo} (AUC {F.num(auc_modelo, 3)})']
     e = _escala(0, 1)
     eixo = alt.Axis(values=[0, 0.2, 0.4, 0.6, 0.8, 1], format='.1f', labelExpr=VIRGULA)
-    cor = alt.Color('serie:N', scale=alt.Scale(domain=list(reversed(nomes)), range=[AZUL, CINZA]))
+    cor = alt.Color('serie:N', scale=alt.Scale(domain=list(reversed(nomes)), range=[AZUL, CINZA]),
+                    # uma série por linha: lado a lado, a legenda passa da largura do gráfico
+                    legend=alt.Legend(columns=1))
     camadas = []
     # vol20 primeiro e o modelo por cima: as curvas quase coincidem
     for nome, s, largura in ((nomes[0], vol20, 3.5), (nomes[1], pontuacao, 2.5)):
@@ -103,7 +105,7 @@ def curva_roc(y, pontuacao, vol20, auc_modelo, auc_vol20, nome_modelo='Modelo'):
     acaso = alt.Chart(pd.DataFrame({'fpr': [0, 1], 'tpr': [0, 1]})).mark_line(**REF).encode(
         x=alt.X('fpr:Q', scale=e), y=alt.Y('tpr:Q', scale=e))
     rotulo = alt.Chart(pd.DataFrame({'fpr': [0.62], 'tpr': [0.55], 't': ['acaso']})).mark_text(
-        color=TEXTO_REF, fontSize=14, align='left').encode(
+        color=TEXTO_REF, fontSize=16, align='left').encode(
         x=alt.X('fpr:Q', scale=e), y=alt.Y('tpr:Q', scale=e), text='t:N')
     g = (acaso + rotulo + camadas[0] + camadas[1]).properties(
         title='Curva ROC no teste: modelo e regra só vol20', height=460, width=460)
@@ -141,7 +143,7 @@ def auc_por_grupo(tabela, auc_geral, titulo):
     ex = _escala(lo, hi)
     eixo = alt.Axis(values=[round(v, 2) for v in np.arange(lo, hi + 0.001, 0.05)], format='.2f',
                     labelExpr=VIRGULA)
-    y = alt.Y('grupo:N', sort=list(d['grupo']), title=None, axis=alt.Axis(labelLimit=320, labelFontSize=14))
+    y = alt.Y('grupo:N', sort=list(d['grupo']), title=None, axis=alt.Axis(labelLimit=320, labelFontSize=16))
     dica = alt.Tooltip('dica:N', title=' ')
     ic = alt.Chart(d).mark_rule(color=AZUL, strokeWidth=3).encode(
         x=alt.X('ic_lo:Q', title='AUC', scale=ex, axis=eixo), x2='ic_hi:Q', y=y, tooltip=dica)
@@ -149,7 +151,7 @@ def auc_por_grupo(tabela, auc_geral, titulo):
         x=alt.X('AUC:Q', scale=ex), y=y, tooltip=dica)
     ref = pd.DataFrame({'x': [auc_geral], 't': [f'AUC geral {F.num(auc_geral, 3)}']})
     linha_ref = alt.Chart(ref).mark_rule(**REF).encode(x=alt.X('x:Q', scale=ex))
-    rotulo_ref = alt.Chart(ref).mark_text(align='right', baseline='bottom', dx=-6, dy=-4, fontSize=14,
+    rotulo_ref = alt.Chart(ref).mark_text(align='right', baseline='bottom', dx=-6, dy=-4, fontSize=16,
                                           color=TEXTO_REF, fontWeight='bold').encode(
         x=alt.X('x:Q', scale=ex), y=alt.value(0), text='t:N')
     g = (linha_ref + rotulo_ref + ic + ponto).properties(title=titulo, height=alt.Step(52))
