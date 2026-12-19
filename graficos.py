@@ -18,8 +18,7 @@ TEXTO_REF = '#555555'
 REF = {'color': '#888888', 'strokeWidth': 1, 'strokeDash': [5, 4]}
 LARGURA_FAIXA = 0.025
 # Altura passada ao st.altair_chart: com largura 'stretch', o Streamlit não usa a altura do spec.
-# A curva ROC tem largura fixa ('content') e usa a altura do próprio spec.
-ALTURA = {'histograma': 440, 'decis': 470}
+ALTURA = {'histograma': 440, 'decis': 470, 'roc': 560}
 VIRGULA = "replace(datum.label, '.', ',')"
 
 
@@ -108,7 +107,7 @@ def curva_roc(y, pontuacao, vol20, auc_modelo, auc_vol20, nome_modelo='Modelo'):
         color=TEXTO_REF, fontSize=16, align='left').encode(
         x=alt.X('fpr:Q', scale=e), y=alt.Y('tpr:Q', scale=e), text='t:N')
     g = (acaso + rotulo + camadas[0] + camadas[1]).properties(
-        title='Curva ROC no teste: modelo e regra só vol20', height=460, width=460)
+        title='Curva ROC no teste: modelo e regra só vol20')
     return _config(g)
 
 

@@ -26,11 +26,15 @@ with st.container(horizontal=True):
         st.metric('Pregões agitados no teste', F.fracao(ref['taxa_agitados']))
         st.caption(f'{F.num(int(p["agitado"].sum()), 0)} de {F.num(len(p), 0)}.')
 
-st.altair_chart(G.curva_roc(p['agitado'], p['pontuacao'], p['vol20'], ref['auc_modelo'], ref['auc_vol20'],
-                            C.nome_modelo()),
-                width='content')
-st.caption('As duas curvas quase se sobrepõem. Para este alvo, a volatilidade dos últimos 20 pregões já '
-           'concentra quase todo o sinal que o modelo captura.')
+# A ROC ocupa 3/5 da largura, com a leitura ao lado: em largura total ela ficaria achatada.
+col_roc, col_texto = st.columns([3, 2], gap='large', vertical_alignment='center')
+with col_roc:
+    st.altair_chart(G.curva_roc(p['agitado'], p['pontuacao'], p['vol20'], ref['auc_modelo'], ref['auc_vol20'],
+                                C.nome_modelo()),
+                    height=G.ALTURA['roc'])
+with col_texto:
+    st.caption('As duas curvas quase se sobrepõem. Para este alvo, a volatilidade dos últimos 20 pregões já '
+               'concentra quase todo o sinal que o modelo captura.')
 
 st.altair_chart(G.decis_calibracao(decis), height=G.ALTURA['decis'])
 acima = int((decis['media'] > decis['taxa']).sum())
