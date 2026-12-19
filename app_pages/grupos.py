@@ -40,5 +40,4 @@ st.table(pd.DataFrame({
                      for a, lo, hi in zip(t['AUC'], t['ic_lo'], t['ic_hi'])],
     'FPR': [F.num(x, 3) for x in t['FPR']],
     'FNR': [F.num(x, 3) for x in t['FNR']],
-    'Aviso': [a if isinstance(a, str) and a else '—' for a in t['aviso']],
 }).set_index('Grupo'))
