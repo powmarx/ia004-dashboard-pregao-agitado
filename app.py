@@ -3,6 +3,15 @@ import streamlit as st
 st.set_page_config(page_title='Pregão agitado no dia seguinte', page_icon=':material/insights:',
                    layout='wide')
 
+# O tema não tem opção para as notas (st.caption), que saem com 0,875 do texto e opacidade 0,6,
+# claras demais para tela compartilhada e vídeo. Aqui passam a 0,95 do texto e opacidade 0,85.
+st.html('<style>'
+        '[data-testid="stCaptionContainer"] { font-size: 0.95rem; opacity: 0.85; }'
+        '[data-testid="stCaptionContainer"] * { opacity: 1; }'
+        '[data-testid="stCaptionContainer"] p { font-size: inherit; }'
+        '[data-testid="stCaptionContainer"] code { font-size: 0.85em; }'
+        '</style>')
+
 pagina = st.navigation([
     st.Page('app_pages/prever.py', title='Prever', icon=':material/insights:', default=True),
     st.Page('app_pages/desempenho.py', title='Desempenho no teste', icon=':material/monitoring:'),
