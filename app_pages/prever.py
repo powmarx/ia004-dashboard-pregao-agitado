@@ -120,23 +120,24 @@ alterado = not all(
     (pd.isna(valores[a]) and pd.isna(linha[a])) or (valores[a] == linha[a]) for a in M.ATRIBUTOS)
 
 st.subheader('3. Resultado')
-with st.container(horizontal=True):
-    with st.container(border=True):
-        st.metric('Pontuação do modelo', F.num(pontuacao, 3))
-        st.caption('Não é probabilidade (veja a nota abaixo dos cartões).')
-    with st.container(border=True):
-        p = C.percentil(ref['pontuacoes'], pontuacao)
-        st.metric('Posição no teste', F.pct(p))
-        st.caption(f'Maior que {F.pct(p)} das pontuações dos pregões do teste.')
-    with st.container(border=True):
-        st.metric(f'Decisão no limiar {F.num(M.LIMIAR, 1)}', 'Agitado' if agitado else 'Não agitado')
-        st.caption(f'No teste, com esse limiar, o modelo marcou como agitados {F.fracao(ref["fpr"])} dos '
-                   f'pregões calmos e deixou de marcar {F.fracao(ref["fnr"])} dos agitados.')
-    with st.container(border=True):
-        st.metric('Regra só `vol20`', F.pct(valores['vol20'], 2))
-        st.caption(f'Maior que {F.pct(C.percentil(ref["vol20"], valores["vol20"]))} dos pregões do teste. '
-                   f'A regra usa só a volatilidade dos últimos 20 pregões. No teste, ela tem AUC '
-                   f'{F.num(ref["auc_vol20"], 3)}, e o modelo tem {F.num(ref["auc_modelo"], 3)}.')
+# colunas com borda: os quatro cartões ficam com a altura do mais alto
+cartoes = iter(st.columns(4, border=True))
+with next(cartoes):
+    st.metric('Pontuação do modelo', F.num(pontuacao, 3))
+    st.caption('Não é probabilidade (veja a nota abaixo dos cartões).')
+with next(cartoes):
+    p = C.percentil(ref['pontuacoes'], pontuacao)
+    st.metric('Posição no teste', F.pct(p))
+    st.caption(f'Maior que {F.pct(p)} das pontuações dos pregões do teste.')
+with next(cartoes):
+    st.metric(f'Decisão no limiar {F.num(M.LIMIAR, 1)}', 'Agitado' if agitado else 'Não agitado')
+    st.caption(f'No teste, com esse limiar, o modelo marcou como agitados {F.fracao(ref["fpr"])} dos '
+               f'pregões calmos e deixou de marcar {F.fracao(ref["fnr"])} dos agitados.')
+with next(cartoes):
+    st.metric('Regra só `vol20`', F.pct(valores['vol20'], 2))
+    st.caption(f'Maior que {F.pct(C.percentil(ref["vol20"], valores["vol20"]))} dos pregões do teste. '
+               f'A regra usa só a volatilidade dos últimos 20 pregões. No teste, ela tem AUC '
+               f'{F.num(ref["auc_vol20"], 3)}, e o modelo tem {F.num(ref["auc_modelo"], 3)}.')
 st.caption(f'A pontuação não é uma probabilidade. O modelo foi treinado dando o mesmo peso total às duas classes '
            f'(`class_weight = balanced`) e, por isso, dá números mais altos que a frequência real. No teste, a '
            f'pontuação média é {F.num(ref["pontuacao_media"], 3)}, e {F.fracao(ref["taxa_agitados"])} dos pregões '
