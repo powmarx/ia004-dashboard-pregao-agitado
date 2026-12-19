@@ -10,7 +10,7 @@ a direção, e não serve para recomendar compra ou venda.
 
 | Item | Link |
 |---|---|
-| App (Streamlit Community Cloud) | (link do app depois da publicação) |
+| App (Streamlit Community Cloud) | https://ia004-dashboard-pregao-agitado.streamlit.app/ |
 | Notebook da entrega final (Colab) | https://colab.research.google.com/drive/1FhldRFinxegTk4j3N8_wqBadLWbg8deZ |
 | Notebook das 5 sementes (Colab) | https://colab.research.google.com/drive/1hhoKoiXJ1p8c3gKwbwYgABDfo3vI581x |
 | Base de dados | [`populacao.zip`](https://github.com/powmarx/probestat-ibov-amostragem/raw/main/dados/populacao.zip), do repositório [powmarx/probestat-ibov-amostragem](https://github.com/powmarx/probestat-ibov-amostragem) |
